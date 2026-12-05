@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RbxHaven — Your Rewards Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7ff;color:#18233d}
+header{background:#111d3a;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span{color:#79a5ff}
+nav a{color:#dce6ff;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#172b57,#426fce);color:white}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero p{color:#dce6ff;max-width:520px;line-height:1.6}
+.container{max-width:1100px;margin:30px auto;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:white;border:1px solid #e3e9f5;border-radius:16px;padding:22px;box-shadow:0 5px 18px #1d376010}
+.card h2{margin-top:0;font-size:20px}
+.muted{color:#71809e;font-size:14px;line-height:1.5}
+input{width:100%;padding:13px;border:1px solid #d5deef;border-radius:9px;margin:8px 0 12px;font-size:15px}
+button{background:#3569d4;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:hover{background:#2454b7}
+button:disabled{background:#aab6ca;cursor:not-allowed}
+.points{font-size:38px;font-weight:900;color:#3569d4;margin:10px 0}
+.challenge{border-top:1px solid #edf0f7;padding:15px 0}
+.challenge:first-of-type{border-top:0}
+.challenge button{margin-top:8px}
+.notice{background:#fff8df;border:1px solid #f2dfa0;padding:14px;border-radius:10px;color:#705716;font-size:13px;line-height:1.5}
+#message{font-size:14px;margin-top:10px;min-height:18px}
+footer{text-align:center;color:#8190a9;padding:30px;font-size:13px}
+@media(max-width:600px){header{padding:17px 5%}nav a{margin-left:9px;font-size:12px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">RBX<span>HAVEN</span></div>
+  <nav>
+    <a href="#challenges">Challenges</a>
+    <a href="#codes">Codes</a>
+    <a href="#account">Account</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Your next quest starts here.</h1>
+  <p>Complete fun community challenges, collect points, and track your progress in one place.</p>
+  <a href="#challenges"><button>Explore challenges →</button></a>
+</section>
+
+<main class="container">
+  <div class="grid">
+    <section class="card" id="account">
+      <h2>👤 Your profile</h2>
+      <p class="muted">Enter your Roblox username to personalize your demo profile. Never enter your Roblox password.</p>
+      <input id="username" maxlength="20" placeholder="Your Roblox username">
+      <button onclick="saveUsername()">Save username</button>
+      <p id="welcome" class="muted">Welcome, adventurer!</p>
+    </section>
+
+    <section class="card">
+      <h2>⭐ Your points</h2>
+      <div class="points" id="points">0</div>
+      <p class="muted">RbxHaven demo points</p>
+      <p class="muted">Points are only a demo score. They are not Robux or redeemable currency.</p>
+    </section>
+  </div>
+
+  <section class="card" id="challenges" style="margin-top:20px">
+    <h2>🏆 Daily challenges</h2>
+    <p class="muted">Complete each demo challenge once to collect points.</p>
+    <div id="challengeList"></div>
+  </section>
+
+  <section class="card" id="codes" style="margin-top:20px">
+    <h2>🎁 Redeem a demo code</h2>
+    <p class="muted">Try the sample code: <b>HAVEN25</b></p>
+    <input id="codeInput" placeholder="Enter demo code">
+    <button onclick="redeemCode()">Redeem code</button>
+    <p id="message"></p>
+  </section>
+
+  <div class="notice" style="margin-top:20px">
+    <b>Important:</b> This is an early website demo. It does not generate, give away, or distribute Robux. Never share your Roblox password, security code, or account cookie with any rewards website.
+  </div>
+</main>
+
+<footer>© 2026 RbxHaven · Made for the community</footer>
+
+<script>
+let points = Number(localStorage.getItem("havenPoints")) || 0;
+let completed = JSON.parse(localStorage.getItem("havenCompleted") || "[]");
+let codeUsed = localStorage.getItem("havenCodeUsed") === "yes";
+
+const challenges = [
+  {id:"visit",name:"Explore RbxHaven",description:"Check out your new rewards hub.",reward:10},
+  {id:"profile",name:"Set up your profile",description:"Save your display username.",reward:15},
+  {id:"firstquest",name:"Begin your adventure",description:"Complete your first demo quest.",reward:20}
+];
+
+function updatePoints(){
+  document.getElementById("points").textContent = points;
+  localStorage.setItem("havenPoints",points);
+}
+
+function saveUsername(){
+  const name = document.getElementById("username").value.trim();
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){
+    alert("Enter a username with 3–20 letters, numbers, or underscores.");
+    return;
+  }
+  localStorage.setItem("havenUsername",name);
+  document.getElementById("welcome").textContent = "Welcome, " + name + "!";
+  alert("Username saved!");
+  renderChallenges();
+}
+
+function renderChallenges(){
+  const list = document.getElementById("challengeList");
+  list.innerHTML = "";
+  challenges.forEach(challenge=>{
+    const done = completed.includes(challenge.id);
+    const item = document.createElement("div");
+    item.className = "challenge";
+
+    const title = document.createElement("b");
+    title.textContent = challenge.name;
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = challenge.description + " · +" + challenge.reward + " points";
+    const button = document.createElement("button");
+    button.textContent = done ? "Completed ✓" : "Complete challenge";
+    button.disabled = done;
+    button.onclick = ()=>completeChallenge(challenge.id);
+
+    item.append(title,description,button);
+    list.appendChild(item);
+  });
+}
+
+function completeChallenge(id){
+  if(completed.includes(id)) return;
+  if(id === "profile" && !localStorage.getItem("havenUsername")){
+    alert("Save your username first!");
+    return;
+  }
+  const challenge = challenges.find(c=>c.id===id);
+  if(!challenge) return;
+  completed.push(id);
+  localStorage.setItem("havenCompleted",JSON.stringify(completed));
+  points += challenge.reward;
+  updatePoints();
+  renderChallenges();
+}
+
+function redeemCode(){
+  const code = document.getElementById("codeInput").value.trim().toUpperCase();
+  const message = document.getElementById("message");
+  if(codeUsed){
+    message.textContent = "This demo code has already been used.";
+    return;
+  }
+  if(code !== "HAVEN25"){
+    message.textContent = "Invalid demo code. Try HAVEN25.";
+    return;
+  }
+  points += 25;
+  codeUsed = true;
+  localStorage.setItem("havenCodeUsed","yes");
+  updatePoints();
+  message.textContent = "Success! 25 demo points added.";
+}
+
+document.getElementById("username").value = localStorage.getItem("havenUsername") || "";
+if(localStorage.getItem("havenUsername")){
+  document.getElementById("welcome").textContent =
+    "Welcome, " + localStorage.getItem("havenUsername") + "!";
+}
+updatePoints();
+renderChallenges();
+</script>
+</body>
+</html>
